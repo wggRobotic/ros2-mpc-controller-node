@@ -1,0 +1,23 @@
+mpc_node:
+  ros__parameters:
+    # ------------------------
+    # Robot-specific parameters
+    # ------------------------
+    m: 41.0          # Total mass [kg]
+    g: 9.81          # Gravitational acceleration [m/s²]
+    mu: 0.6          # Friction coefficient ground
+    f_min: 0.0       # Minimum vertical force [N]
+    f_max: 300.0     # Maximum vertical force [N]
+
+    # ------------------------
+    # Inertia tensor (diagonal, flat for ROS2 parameters)
+    # Ix, Iy, Iz
+    # ------------------------
+    I_body: [0.5, 0.8, 0.3]
+
+    # ------------------------
+    # Optional: additional robotics parameters
+    # ------------------------
+    leg_length: 0.5     # Leg length [m]
+    max_joint_angle: 2.0 # [rad]
+    min_joint_angle: -2.0
