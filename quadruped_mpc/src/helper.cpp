@@ -132,7 +132,7 @@ Eigen::VectorXd MpcNode::computeg(
   A_power = Eigen::MatrixXd::Identity(13, 13);
   
   for (int i = 0; i < mpc_N_; ++i) {
-    for (int j = 0; j <= i; ++j) {
+    for (int j = 0; j <= i; ++j) { 
       B_qp.block<13, 12>(13*i, 12*j) = A_power * B_hat_sequence[j];
     }
     if (i < mpc_N_ - 1) {
@@ -162,7 +162,7 @@ Eigen::VectorXd MpcNode::solveQP(const Eigen::MatrixXd& H, const Eigen::VectorXd
   // Placeholder for QP solution
   // Later: OSQP, qpOASES, or custom solver
   
-  RCLCPP_DEBUG(get_logger(), "Solving QP: H(%dx%d), g(%d)", 
+  RCLCPP_DEBUG(get_logger(), "Solving QP: H(%tdx%td), g(%td)", 
                H.rows(), H.cols(), g.size());
   
   // Simple test solution (replace with real solver later)
@@ -182,7 +182,7 @@ Eigen::VectorXd MpcNode::solveQP(const Eigen::MatrixXd& H, const Eigen::VectorXd
   
   // Size validation
   if (U_opt.size() != 12 * mpc_N_) {
-    RCLCPP_ERROR(get_logger(), "QP solution has wrong size: %d != %d", 
+    RCLCPP_ERROR(get_logger(), "QP solution has wrong size: %td != %d", 
                  U_opt.size(), 12 * mpc_N_);
     return Eigen::VectorXd::Zero(12 * mpc_N_);
   }

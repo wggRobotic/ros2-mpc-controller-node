@@ -9,6 +9,8 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(std_msgs REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(nav_msgs REQUIRED)
 
 find_package(Eigen3 3.3 REQUIRED NO_MODULE)
 
@@ -16,7 +18,7 @@ file(GLOB_RECURSE src src/*.cpp)
 add_executable(mpc ${src})
 
 # Dependencies
-ament_target_dependencies(mpc rclcpp std_msgs)
+ament_target_dependencies(mpc rclcpp nav_msgs geometry_msgs std_msgs)
 
 target_include_directories(mpc PUBLIC
   ${EIGEN3_INCLUDE_DIR}
