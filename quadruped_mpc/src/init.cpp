@@ -176,4 +176,6 @@ MpcNode::MpcNode() : Node("mpc_node"){
 
   odom_sub_ = this->create_subscription<nav_msgs::msg::Odometry>(
       "/odom", 10, std::bind(&MpcNode::odomCallback, this, _1));
+  twist_data_ = std::make_shared<geometry_msgs::msg::Twist>();  
+  odometry_data_ = std::make_shared<nav_msgs::msg::Odometry>();
 }

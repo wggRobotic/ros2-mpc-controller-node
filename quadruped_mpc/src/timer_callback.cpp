@@ -38,7 +38,7 @@ void MpcNode::mpcTimerCallback() {
 
       // --- INTEGRATE REFERENCE FROM CURRENT STATE ---
       // 1. Integrate yaw: ψ(t) = ψ_current + ∫ ω_z dt
-      yaw_integrated += yaw_rate_cmd * mpc_dt_;
+      yaw_integrated += yaw_rate_cmd * t;
 
       // 2. Transform body velocities to world frame using CURRENT yaw
       //    v_world = R_z(ψ) * v_body
