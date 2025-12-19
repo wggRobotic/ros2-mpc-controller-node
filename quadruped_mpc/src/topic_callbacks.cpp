@@ -9,8 +9,8 @@ void MpcNode::twistCallback(const geometry_msgs::msg::Twist::SharedPtr msg) {
   this->twist_data_ = msg;
 }
 
-double quaternionToYaw(double x, double y, double z, double w) {
-  Eigen::Quaterniond q(w, x, y, z); // Achtung: Eigen nimmt (w, x, y, z)
+double quaternionToYaw(const double& x,const double& y,const double& z,const double& w) {
+  Eigen::Quaterniond q(w, x, y, z);
   return q.toRotationMatrix().eulerAngles(2, 1, 0)[0];
 }
 
@@ -21,11 +21,12 @@ void MpcNode::odomCallback(const nav_msgs::msg::Odometry::SharedPtr msg) {
     RCLCPP_INFO(this->get_logger(), "Received first Odometry message");
     first_message = false;
   }
-  double x = msg->pose.pose.orientation.x;
-  double y = msg->pose.pose.orientation.y;
-  double z = msg->pose.pose.orientation.z;
-  double w = msg->pose.pose.orientation.w;
-  this->yaw = quaternionToYaw(x, y, z, w);
+  this->yaw = quaternionToYaw(
+    msg->pose.pose.orientation.x,
+    msg->pose.pose.orientation.y,
+    msg->pose.pose.orientation.z,
+     msg->pose.pose.orientation.w
+    );
 
   this->odometry_data_ = msg;
 }
