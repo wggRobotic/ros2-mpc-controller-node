@@ -7,6 +7,7 @@
 #include <std_msgs/msg/float64_multi_array.hpp>
 #include <vector>
 #include <rclcpp/qos.hpp>
+#include <qpOASES.hpp>
 
 class MpcNode : public rclcpp::Node {
 public:
@@ -32,6 +33,26 @@ private:
   Eigen::MatrixXd mpc_R_; // Force weighting (12x12, R = α·I)
   double mpc_alpha_;      // α for R = α·I (Paper Eq. 28)
 
+  // Common dimensions / buffer limits
+  static constexpr int STATE_DIM = 13;
+  static constexpr int INPUT_DIM = 12;
+  static constexpr int MAX_N = 32; // max supported horizon length for buffers
+
+  using Matrix13 = Eigen::Matrix<double, STATE_DIM, STATE_DIM>;
+  using Matrix13x12 = Eigen::Matrix<double, STATE_DIM, INPUT_DIM>;
+  using Matrix12 = Eigen::Matrix<double, INPUT_DIM, INPUT_DIM>;
+  using Vector13 = Eigen::Matrix<double, STATE_DIM, 1>;
+
+  // Cached discrete A matrix
+  Eigen::MatrixXd A_hat_cached_;
+  bool A_hat_valid_ = false;
+
+  // Preallocated buffers to avoid per-cycle allocations (dynamic to avoid huge stack objects)
+  Eigen::MatrixXd B_qp_buffer_;
+  Eigen::MatrixXd H_buffer_;
+  Eigen::VectorXd g_buffer_;
+  std::array<Matrix13, MAX_N> A_powers_buffer_;
+
   // Timer for MPC execution
   rclcpp::TimerBase::SharedPtr mpc_timer_;
 
@@ -46,17 +67,30 @@ private:
   rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr odom_sub_;
 
 
-  Eigen::MatrixXd computeBhat(double psi,
-                              const std::array<Eigen::Vector3d, 4> &r_i);
+  Matrix13x12 computeBhat(double psi,
+                          const std::array<Eigen::Vector3d, 4> &r_i);
   Eigen::MatrixXd computeAhat();
-  Eigen::MatrixXd computeH(const std::vector<Eigen::MatrixXd> &B_hat_sequence);
+  struct HGSolution {
+  Eigen::MatrixXd H;
+  Eigen::VectorXd g;
+};
+  Eigen::MatrixXd computeH(const std::vector<Matrix13x12> &B_hat_sequence);
   Eigen::VectorXd computeg(const Eigen::VectorXd &x0,
-                           const std::vector<Eigen::MatrixXd> &B_hat_sequence,
+                           const std::vector<Matrix13x12> &B_hat_sequence,
                            const std::vector<Eigen::VectorXd> &x_ref_sequence);
-  Eigen::VectorXd solveQP(const Eigen::MatrixXd &H, const Eigen::VectorXd &g);
+  Eigen::VectorXd solveQPWithConstraints(
+    const Eigen::MatrixXd& H, 
+    const Eigen::VectorXd& g,
+    const std::vector<bool>& foot_contact);
   void publishForces(const Eigen::Matrix<double, 3, 4> &forces);
 
-  // Zähler für Logging
+  // qpOASES solver instance (hotstart across cycles)
+  qpOASES::QProblem qp_solver_{0, 0};
+  bool qp_initialized_ = false;
+  int qp_nv_ = 0;
+  int qp_nc_ = 0;
+
+  // Counter for logging
   int iteration_count_ = 0;
   double yaw = 0.0;
   nav_msgs::msg::Odometry::SharedPtr odometry_data_;
